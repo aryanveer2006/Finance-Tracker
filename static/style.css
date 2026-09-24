@@ -1,0 +1,117 @@
+:root {
+  --bg: #f4f7f6;
+  --ink: #10221f;
+  --muted: #5b6b68;
+  --card: #ffffff;
+  --line: #d7e3df;
+  --teal: #0f766e;
+  --teal-dark: #115e59;
+  --red: #be123c;
+  --green: #047857;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+a { color: var(--teal-dark); text-decoration: none; }
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background: #0b3d38;
+  color: white;
+}
+.topbar a { color: #e7f6f3; }
+.brand { font-weight: 700; letter-spacing: 0.02em; }
+.topbar nav { display: flex; gap: 1rem; align-items: center; }
+.container { max-width: 980px; margin: 1.5rem auto; padding: 0 1rem 3rem; }
+.hero {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1.4fr 1fr;
+  background: linear-gradient(160deg, #0b3d38, #14756c);
+  color: white;
+  padding: 2.2rem;
+  border-radius: 18px;
+}
+.hero h1 { margin: 0.3rem 0 0.8rem; font-size: 2rem; }
+.eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.75rem; opacity: 0.85; }
+.lead { opacity: 0.92; line-height: 1.5; }
+.feature-list { margin: 0; padding-left: 1.2rem; line-height: 1.9; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 1.2rem;
+}
+.form { max-width: 460px; margin: 0 auto; display: grid; gap: 0.9rem; }
+.form-wide { max-width: 980px; }
+.calc-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0 0 1rem;
+}
+.calc-tabs a {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  color: var(--ink);
+}
+.calc-tabs a.active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: white;
+}
+label { display: grid; gap: 0.35rem; font-size: 0.92rem; }
+input, select {
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+}
+.btn {
+  display: inline-block;
+  background: var(--teal);
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+  font: inherit;
+  text-align: center;
+}
+.btn:hover { background: var(--teal-dark); }
+.btn-small { padding: 0.4rem 0.75rem; font-size: 0.9rem; }
+.btn-ghost { background: transparent; border: 1px solid #cde7e2; color: white; }
+.actions { display: flex; gap: 0.7rem; margin-top: 1rem; }
+.muted { color: var(--muted); }
+.flash { padding: 0.7rem 0.9rem; border-radius: 8px; margin-bottom: 1rem; }
+.flash.success { background: #d1fae5; }
+.flash.error { background: #fee2e2; }
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.inline, .filters { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; margin: 1rem 0; }
+.stat { background: white; border-radius: 12px; padding: 1rem; border: 1px solid var(--line); }
+.stat p { margin: 0; color: var(--muted); }
+.stat strong { font-size: 1.3rem; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.txn-list { list-style: none; padding: 0; margin: 0 0 1rem; }
+.txn-list li { display: flex; justify-content: space-between; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+.txn-list small { display: block; color: var(--muted); }
+.income { color: var(--green); font-weight: 600; text-transform: capitalize; }
+.expense { color: var(--red); font-weight: 600; text-transform: capitalize; }
+.table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; }
+.table th, .table td { text-align: left; padding: 0.75rem; border-bottom: 1px solid var(--line); }
+.row-actions { display: flex; gap: 0.7rem; align-items: center; }
+.link-btn { background: none; border: 0; color: var(--red); cursor: pointer; font: inherit; padding: 0; }
+@media (max-width: 800px) {
+  .hero, .stats, .grid-2 { grid-template-columns: 1fr; }
+  .topbar { flex-direction: column; gap: 0.6rem; }
+}

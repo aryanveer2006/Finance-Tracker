@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Register · Finance Tracker{% endblock %}
+{% block content %}
+<form class="card form" method="post">
+  <h1>Create account</h1>
+  <label>Name
+    <input type="text" name="name" required>
+  </label>
+  <label>Email
+    <input type="email" name="email" required>
+  </label>
+  <label>Password
+    <input type="password" name="password" minlength="4" required>
+  </label>
+  <button class="btn" type="submit">Register</button>
+  <p class="muted">Already registered? <a href="{{ url_for('auth.login') }}">Login</a></p>
+</form>
+{% endblock %}

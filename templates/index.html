@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Home · Finance Tracker{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">3rd year mini project</p>
+    <h1>Track income, expenses, and monthly balance in one place.</h1>
+    <p class="lead">A simple personal finance web app built with Flask, SQLite, and a clean dashboard for college demos and daily use.</p>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('auth.register') }}">Create account</a>
+      <a class="btn btn-ghost" href="{{ url_for('auth.login') }}">Login</a>
+    </div>
+  </div>
+  <ul class="feature-list">
+    <li>Secure login and personal records</li>
+    <li>Income vs expense dashboard</li>
+    <li>Category-wise spending chart</li>
+    <li>Add, edit, filter, and delete transactions</li>
+    <li>Expense, EMI, SIP, and FD calculators</li>
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Calculators · Finance Tracker{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Finance calculators</h1>
+    <p class="muted">Plan monthly expenses, loan EMIs, SIPs, and fixed deposits.</p>
+  </div>
+</div>
+
+<nav class="calc-tabs">
+  <a class="{% if tab == 'expense' %}active{% endif %}" href="{{ url_for('main.calculators', tab='expense') }}">Expense</a>
+  <a class="{% if tab == 'emi' %}active{% endif %}" href="{{ url_for('main.calculators', tab='emi') }}">EMI</a>
+  <a class="{% if tab == 'sip' %}active{% endif %}" href="{{ url_for('main.calculators', tab='sip') }}">SIP</a>
+  <a class="{% if tab == 'fd' %}active{% endif %}" href="{{ url_for('main.calculators', tab='fd') }}">FD</a>
+</nav>
+
+{% if tab == 'expense' %}
+<form class="card form form-wide" method="post">
+  <input type="hidden" name="tab" value="expense">
+  <h2>Expense calculator</h2>
+  <p class="muted">Enter monthly income and planned spends. If you are logged in, this month’s actual expenses are shown as hints.</p>
+  <label>Monthly income (₹)
+    <input type="number" name="income" min="0" step="0.01" required value="{{ form.get('income', '') }}">
+  </label>
+  <div class="grid-2">
+    {% for name in expense_categories %}
+      <label>{{ name }} (₹)
+        <input type="number" name="cat_{{ name }}" min="0" step="0.01" value="{{ form.get('cat_' ~ name, '') }}" placeholder="Actual: ₹{{ '%.0f'|format(actuals[name]) }}">
+      </label>
+    {% endfor %}
+  </div>
+  <button class="btn" type="submit">Calculate</button>
+</form>
+{% if result %}
+  <section class="stats">
+    <article class="stat"><p>Total expense</p><strong>₹{{ '%.2f'|format(result.total_expense) }}</strong></article>
+    <article class="stat {% if result.overspent %}expense{% endif %}"><p>{% if result.overspent %}Overspent{% else %}Leftover{% endif %}</p><strong>₹{{ '%.2f'|format(result.leftover) }}</strong></article>
+    <article class="stat"><p>Savings rate</p><strong>{{ '%.1f'|format(result.savings_rate) }}%</strong></article>
+  </section>
+  <div class="card">
+    <h2>50 / 30 / 20 guide</h2>
+    <p class="muted">Needs ₹{{ '%.2f'|format(result.needs) }} · Wants ₹{{ '%.2f'|format(result.wants) }} · Savings ₹{{ '%.2f'|format(result.savings_goal) }}</p>
+    {% if result.rows %}
+      <ul class="txn-list">
+        {% for row in result.rows %}
+          <li><span>{{ row.name }}</span><span>₹{{ '%.2f'|format(row.amount) }}</span></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% elif tab == 'emi' %}
+<form class="card form" method="post">
+  <input type="hidden" name="tab" value="emi">
+  <h2>EMI calculator</h2>
+  <label>Loan amount (₹)
+    <input type="number" name="principal" min="1" step="0.01" required value="{{ form.get('principal', '') }}">
+  </label>
+  <label>Annual interest rate (%)
+    <input type="number" name="rate" min="0" step="0.01" required value="{{ form.get('rate', '') }}">
+  </label>
+  <label>Tenure (months)
+    <input type="number" name="months" min="1" step="1" required value="{{ form.get('months', '') }}">
+  </label>
+  <button class="btn" type="submit">Calculate EMI</button>
+</form>
+{% if result %}
+  <section class="stats">
+    <article class="stat"><p>Monthly EMI</p><strong>₹{{ '%.2f'|format(result.emi) }}</strong></article>
+    <article class="stat"><p>Total interest</p><strong>₹{{ '%.2f'|format(result.total_interest) }}</strong></article>
+    <article class="stat"><p>Total payable</p><strong>₹{{ '%.2f'|format(result.total_payment) }}</strong></article>
+  </section>
+{% endif %}
+
+{% elif tab == 'sip' %}
+<form class="card form" method="post">
+  <input type="hidden" name="tab" value="sip">
+  <h2>SIP calculator</h2>
+  <label>Monthly investment (₹)
+    <input type="number" name="monthly" min="1" step="0.01" required value="{{ form.get('monthly', '') }}">
+  </label>
+  <label>Expected annual return (%)
+    <input type="number" name="rate" min="0" step="0.01" required value="{{ form.get('rate', '') }}">
+  </label>
+  <label>Tenure (years)
+    <input type="number" name="years" min="0.1" step="0.1" required value="{{ form.get('years', '') }}">
+  </label>
+  <button class="btn" type="submit">Calculate SIP</button>
+</form>
+{% if result %}
+  <section class="stats">
+    <article class="stat"><p>Future value</p><strong>₹{{ '%.2f'|format(result.future_value) }}</strong></article>
+    <article class="stat"><p>Amount invested</p><strong>₹{{ '%.2f'|format(result.invested) }}</strong></article>
+    <article class="stat"><p>Estimated gain</p><strong>₹{{ '%.2f'|format(result.gain) }}</strong></article>
+  </section>
+{% endif %}
+
+{% else %}
+<form class="card form" method="post">
+  <input type="hidden" name="tab" value="fd">
+  <h2>FD calculator</h2>
+  <label>Deposit amount (₹)
+    <input type="number" name="principal" min="1" step="0.01" required value="{{ form.get('principal', '') }}">
+  </label>
+  <label>Annual interest rate (%)
+    <input type="number" name="rate" min="0" step="0.01" required value="{{ form.get('rate', '') }}">
+  </label>
+  <label>Years
+    <input type="number" name="years" min="0" step="1" value="{{ form.get('years', '1') }}">
+  </label>
+  <label>Extra months
+    <input type="number" name="months" min="0" max="11" step="1" value="{{ form.get('months', '0') }}">
+  </label>
+  <label>Compounding
+    <select name="compounding">
+      {% for opt in ['quarterly', 'monthly', 'half-yearly', 'yearly'] %}
+        <option value="{{ opt }}" {% if form.get('compounding', 'quarterly') == opt %}selected{% endif %}>{{ opt|capitalize }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="btn" type="submit">Calculate FD</button>
+</form>
+{% if result %}
+  <section class="stats">
+    <article class="stat"><p>Maturity amount</p><strong>₹{{ '%.2f'|format(result.maturity) }}</strong></article>
+    <article class="stat"><p>Interest earned</p><strong>₹{{ '%.2f'|format(result.interest) }}</strong></article>
+    <article class="stat"><p>Tenure</p><strong>{{ '%.2f'|format(result.tenure_years) }} yrs</strong></article>
+  </section>
+{% endif %}
+{% endif %}
+{% endblock %}

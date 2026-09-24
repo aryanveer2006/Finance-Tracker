@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Transactions · Finance Tracker{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Transactions</h1>
+  <a class="btn" href="{{ url_for('main.add_transaction') }}">Add new</a>
+</div>
+
+<form class="filters card" method="get">
+  <select name="type">
+    <option value="">All types</option>
+    <option value="income" {% if q_type == 'income' %}selected{% endif %}>Income</option>
+    <option value="expense" {% if q_type == 'expense' %}selected{% endif %}>Expense</option>
+  </select>
+  <select name="category">
+    <option value="">All categories</option>
+    {% for c in categories %}
+      <option value="{{ c }}" {% if q_category == c %}selected{% endif %}>{{ c }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-small" type="submit">Filter</button>
+</form>
+
+{% if items %}
+<table class="table">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Title</th>
+      <th>Category</th>
+      <th>Type</th>
+      <th>Amount</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in items %}
+      <tr>
+        <td>{{ t.date }}</td>
+        <td>{{ t.title }}{% if t.note %}<small class="muted"> · {{ t.note }}</small>{% endif %}</td>
+        <td>{{ t.category }}</td>
+        <td class="{{ t.type }}">{{ t.type }}</td>
+        <td>₹{{ '%.2f'|format(t.amount) }}</td>
+        <td class="row-actions">
+          <a href="{{ url_for('main.edit_transaction', txn_id=t.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('main.delete_transaction', txn_id=t.id) }}" onsubmit="return confirm('Delete this transaction?');">
+            <button type="submit" class="link-btn">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="muted">No matching transactions.</p>
+{% endif %}
+{% endblock %}
