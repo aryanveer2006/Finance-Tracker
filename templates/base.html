@@ -13,6 +13,8 @@
     <nav>
       {% if current_user.is_authenticated %}
         <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('main.accounts') }}">Accounts</a>
+        <a href="{{ url_for('main.investments') }}">Investments</a>
         <a href="{{ url_for('main.transactions') }}">Transactions</a>
         <a href="{{ url_for('main.calculators') }}">Calculators</a>
         <a href="{{ url_for('main.add_transaction') }}" class="btn btn-small">Add</a>

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Bank Accounts · Finance Tracker{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Bank accounts</h1>
+    <p class="muted">Track all your linked bank accounts and liquid cash.</p>
+  </div>
+</div>
+
+<section class="stats">
+  <article class="stat">
+    <p>Total liquid cash</p>
+    <strong>₹{{ '%.2f'|format(total_cash) }}</strong>
+  </article>
+</section>
+
+<form class="card form" method="post">
+  <h2>Add account</h2>
+  <label>Bank name
+    <input type="text" name="bank_name" placeholder="HDFC Bank" required>
+  </label>
+  <label>Account type
+    <select name="account_type" required>
+      <option value="Savings">Savings</option>
+      <option value="Checking">Checking</option>
+      <option value="Credit">Credit</option>
+      <option value="Investment">Investment</option>
+    </select>
+  </label>
+  <label>Account number
+    <input type="text" name="account_number" placeholder="123456789012" required>
+  </label>
+  <label>Current balance (₹)
+    <input type="number" name="balance" min="0" step="0.01" value="0" required>
+  </label>
+  <button class="btn" type="submit">Save account</button>
+</form>
+
+<div class="card">
+  <h2>Connect a bank securely</h2>
+  <p class="muted">This uses Plaid Link so no raw bank passcode is stored in your app.</p>
+  <button class="btn" type="button" id="connect-bank-btn">Connect bank</button>
+</div>
+
+{% if accounts %}
+  <section class="card">
+    <h2>Linked accounts</h2>
+    <div class="txn-list">
+      {% for account in accounts %}
+        <div class="txn-item" style="display:flex; justify-content:space-between; gap:1rem; padding:1rem 0; border-bottom:1px solid #e5e7eb;">
+          <div>
+            <strong>{{ account.bank_name }}</strong>
+            <div class="muted">{{ account.account_type }} · {{ account.account_number_mask }}</div>
+          </div>
+          <div style="text-align:right;">
+            <strong>₹{{ '%.2f'|format(account.balance) }}</strong>
+            <form method="post" action="{{ url_for('main.sync_bank_transactions') }}" style="margin-top:0.5rem;">
+              <input type="hidden" name="account_id" value="{{ account.id }}">
+              <button class="btn btn-small" type="submit">Sync transactions</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% else %}
+  <div class="card muted-box">
+    No bank accounts added yet. Add your first account above.
+  </div>
+{% endif %}
+
+<script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const button = document.getElementById('connect-bank-btn');
+    if (!button) return;
+
+    button.addEventListener('click', async function () {
+      try {
+        const response = await fetch('{{ url_for("main.create_plaid_link_token") }}', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await response.json();
+
+        if (!response.ok || data.error) {
+          alert(data.error || 'Bank connection is not configured yet. Set PLAID_CLIENT_ID and PLAID_SECRET first.');
+          return;
+        }
+
+        if (!window.Plaid) {
+          alert('Plaid Link script failed to load. Please check your internet connection or deploy with the Plaid Link script available.');
+          return;
+        }
+
+        const handler = window.Plaid.create({
+          token: data.link_token,
+          onSuccess: async function (publicToken, metadata) {
+            const formData = new FormData();
+            formData.append('public_token', publicToken);
+            formData.append('bank_name', metadata?.institution?.name || 'Connected Bank');
+            formData.append('account_type', 'Checking');
+            formData.append('balance', '0');
+
+            const exchangeResponse = await fetch('{{ url_for("main.exchange_plaid_token") }}', {
+              method: 'POST',
+              body: formData,
+            });
+
+            if (exchangeResponse.redirected || exchangeResponse.ok) {
+              window.location.href = '{{ url_for("main.accounts") }}';
+              return;
+            }
+
+            const exchangeData = await exchangeResponse.text();
+            alert(exchangeData || 'Bank connection failed.');
+          },
+          onExit: function () {
+            console.log('Bank connection closed by user.');
+          },
+          onEvent: function (eventName, metadata) {
+            console.log('Plaid event:', eventName, metadata);
+          },
+        });
+
+        handler.open();
+      } catch (error) {
+        alert('Unable to start bank connection: ' + error.message);
+      }
+    });
+  });
+</script>
+{% endblock %}

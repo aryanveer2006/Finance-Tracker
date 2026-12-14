@@ -30,7 +30,12 @@ def create_app():
 
     @login_manager.user_loader
     def load_user(user_id):
-        return db.session.get(User, int(user_id))
+        try:
+            if not db.inspect(db.engine).has_table(User.__tablename__):
+                return None
+            return db.session.get(User, int(user_id))
+        except Exception:
+            return None
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)

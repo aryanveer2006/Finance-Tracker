@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Investments · Finance Tracker{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Investments</h1>
+    <p class="muted">Track equity mutual funds, ETFs, gold, silver, bonds, and more.</p>
+  </div>
+</div>
+
+<section class="stats">
+  <article class="stat">
+    <p>Total invested</p>
+    <strong>₹{{ '%.2f'|format(total_invested) }}</strong>
+  </article>
+  <article class="stat">
+    <p>Portfolio value</p>
+    <strong>₹{{ '%.2f'|format(current_value) }}</strong>
+  </article>
+  <article class="stat {% if net_pnl >= 0 %}income{% else %}expense{% endif %}">
+    <p>P&L</p>
+    <strong>₹{{ '%.2f'|format(net_pnl) }}</strong>
+  </article>
+  <article class="stat">
+    <p>Return %</p>
+    <strong>{{ '%.2f'|format(net_pnl_percent) }}%</strong>
+  </article>
+</section>
+
+<form class="card form" method="post">
+  <h2>Add investment</h2>
+  <label>Asset name
+    <input type="text" name="asset_name" placeholder="SBI Bluechip Fund" required>
+  </label>
+  <label>Asset type
+    <select name="asset_type" required>
+      <option value="Equity Mutual Fund">Equity Mutual Fund</option>
+      <option value="Debt Mutual Fund">Debt Mutual Fund</option>
+      <option value="ETF">ETF</option>
+      <option value="Gold">Gold</option>
+      <option value="Silver">Silver</option>
+      <option value="Bond">Bond</option>
+      <option value="Stock">Stock</option>
+      <option value="Other">Other</option>
+    </select>
+  </label>
+  <div class="grid-2">
+    <label>Units
+      <input type="number" name="units" min="0" step="0.01" required>
+    </label>
+    <label>Buy price (₹)
+      <input type="number" name="buy_price" min="0" step="0.01" required>
+    </label>
+  </div>
+  <label>Current price (₹)
+    <input type="number" name="current_price" min="0" step="0.01" required>
+  </label>
+  <button class="btn" type="submit">Add investment</button>
+</form>
+
+{% if portfolio %}
+  <section class="card">
+    <h2>Your holdings</h2>
+    <div class="txn-list">
+      {% for item in portfolio %}
+        <div class="txn-item" style="display:flex; justify-content:space-between; gap:1rem; padding:1rem 0; border-bottom:1px solid #e5e7eb;">
+          <div>
+            <strong>{{ item.asset_name }}</strong>
+            <div class="muted">{{ item.asset_type }} · {{ item.units }} units</div>
+          </div>
+          <div style="text-align:right;">
+            <strong>₹{{ '%.2f'|format(item.current_value) }}</strong>
+            <div class="muted">Invested: ₹{{ '%.2f'|format(item.total_invested) }}</div>
+            <div class="{% if item.profit_loss >= 0 %}income{% else %}expense{% endif %}">
+              {{ item.profit_loss >= 0 and '+' or '' }}₹{{ '%.2f'|format(item.profit_loss) }}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% else %}
+  <div class="card muted-box">
+    No investments added yet. Add your first asset above.
+  </div>
+{% endif %}
+{% endblock %}
